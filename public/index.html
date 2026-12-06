@@ -1,0 +1,624 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#193c60">
+  <meta name="description" content="Saint Rita's High School secure student, teacher and administration portal.">
+
+  <title>Saint Rita's High School Portal</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ======================================
+       ROLE-BASED DASHBOARD
+       Hidden until successful authentication
+  ======================================= -->
+  <section id="dashboard" class="dashboard hidden">
+
+    <aside class="dashboard-sidebar">
+
+      <div class="dashboard-brand">
+        <div class="dashboard-logo">SR</div>
+
+        <div>
+          <strong>Saint Rita's</strong>
+          <small>School Portal</small>
+        </div>
+      </div>
+
+      <div class="dashboard-user">
+        <div class="avatar" id="userAvatar">U</div>
+
+        <div>
+          <strong id="userName">User</strong>
+          <small id="userRole">Student</small>
+        </div>
+      </div>
+
+      <nav id="dashboardNav" class="dashboard-nav"
+           aria-label="Dashboard navigation">
+      </nav>
+
+      <button id="logoutButton"
+              class="logout-button"
+              type="button">
+        Log out
+      </button>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+      <header class="dashboard-header">
+        <div>
+          <p class="dashboard-eyebrow">
+            SAINT RITA'S HIGH SCHOOL
+          </p>
+
+          <h1 id="dashboardTitle">Dashboard</h1>
+
+          <p id="dashboardSubtitle">
+            Welcome to your school portal.
+          </p>
+        </div>
+
+        <div class="dashboard-date" id="dashboardDate"></div>
+      </header>
+
+      <section id="dashboardProfile" class="profile-card"
+               aria-label="User profile">
+      </section>
+
+      <h2 class="section-heading">Your workspace</h2>
+
+      <section id="dashboardCards" class="dashboard-cards"></section>
+      
+<!-- ADMIN: DELETE STUDENTS & TEACHERS -->
+<section id="manageUsersSection" class="manage-users-section hidden">
+
+  <div class="school-notice-header">
+    <div>
+      <p class="dashboard-eyebrow">ADMINISTRATION</p>
+      <h2>Delete Students &amp; Teachers</h2>
+      <p>
+        Manage teacher and student accounts.
+        Deleted accounts and their associated records cannot be recovered
+        without a backup.
+      </p>
+    </div>
+  </div>
+
+  <div class="manage-users-controls">
+    <label for="manageUserType">Choose account type</label>
+
+    <select id="manageUserType">
+      <option value="">Choose account type</option>
+      <option value="teacher">Teachers</option>
+      <option value="student">Students</option>
+    </select>
+
+    <div id="studentFilterFields" class="hidden">
+      <label for="manageStudentClass">Choose class</label>
+      <select id="manageStudentClass">
+        <option value="">Choose class</option>
+      </select>
+
+      <label for="manageStudentSection">Choose section / group</label>
+      <select id="manageStudentSection" disabled>
+        <option value="">Choose section / group</option>
+      </select>
+    </div>
+
+    <p id="manageUsersMessage"
+       class="message"
+       role="status"
+       aria-live="polite"></p>
+  </div>
+
+  <div id="manageUsersList"
+       class="manage-users-list"
+       aria-live="polite">
+  </div>
+
+</section>
+
+<!-- ADMIN: PROMOTE STUDENTS -->
+<section id="promoteStudentsSection" class="promote-students-section hidden">
+
+  <div class="school-notice-header">
+    <div>
+      <p class="dashboard-eyebrow">ADMINISTRATION</p>
+      <h2>Promote Students</h2>
+      <p>Promote students from one class to the next academic class.</p>
+    </div>
+  </div>
+
+  <div class="promote-students-controls">
+    <label for="promoteFromClass">Current Class</label>
+    <select id="promoteFromClass">
+      <option value="">Choose current class</option>
+    </select>
+
+    <label for="promoteSection">Section / Group</label>
+    <select id="promoteSection" disabled>
+      <option value="">Choose section</option>
+    </select>
+
+    <label for="promoteToClass">Promote To Class</label>
+    <select id="promoteToClass" disabled>
+      <option value="">Choose destination class</option>
+    </select>
+
+    <p id="promoteStudentsMessage" class="message" role="status" aria-live="polite"></p>
+
+    <div id="promoteStudentsList"></div>
+
+    <button id="promoteStudentsButton" class="primary-btn" type="button" disabled>
+      Promote Selected Students
+    </button>
+  </div>
+
+</section>
+
+
+<!-- SCHOOL NOTICE BOARD -->
+<section id="schoolNoticeSection" class="school-notice-section hidden">
+
+  <div class="school-notice-header">
+    <div>
+      <p class="dashboard-eyebrow">SCHOOL ANNOUNCEMENTS</p>
+      <h2>School Notice Board</h2>
+      <p>Read the latest announcements from Saint Rita's High School.</p>
+    </div>
+  </div>
+
+  <!-- Admin-only notice publishing form -->
+  <form id="noticeForm" class="notice-form hidden">
+
+    <h3>Publish a New Notice</h3>
+
+    <label for="noticeTitle">Notice Title</label>
+    <input
+      id="noticeTitle"
+      name="title"
+      type="text"
+      maxlength="200"
+      placeholder="Enter notice title"
+      required
+    >
+<label for="noticeImage">Upload Notice Picture</label>
+<input
+  id="noticeImage"
+  name="noticeImage"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  required
+>
+
+    <button type="submit" class="primary-btn">
+      Publish Notice
+    </button>
+
+    <p id="noticeFormMessage"
+       class="message"
+       role="status"
+       aria-live="polite"></p>
+
+  </form>
+
+  <!-- Published notices appear here -->
+  <div id="schoolNoticeList" class="school-notice-list"
+       aria-live="polite">
+    <p>Loading school notices...</p>
+  </div>
+
+</section>
+
+      <section class="dashboard-notice">
+        <div class="notice-icon">i</div>
+
+        <div>
+          <strong>Welcome to your portal</strong>
+
+          <p>
+            Your role-specific dashboard is ready.
+            Attendance, results, assignments and school notices
+            can be connected to the database.
+          </p>
+        </div>
+      </section>
+
+      <p id="dashboardMessage"
+         class="dashboard-message"
+         role="status"
+         aria-live="polite">
+      </p>
+
+    </main>
+  </section>
+
+
+  <!-- ======================================
+       LOGIN AND REGISTRATION LAYOUT
+  ======================================= -->
+  <main class="auth-layout">
+
+    <!-- LEFT BRANDING PANEL -->
+    <section class="brand-panel">
+
+      <div class="brand-content">
+
+        <div class="logo">SR</div>
+
+        <h1>Saint Rita's<br>High School</h1>
+
+        <p>
+          A connected school community. Sign in to access your own
+          secure learning and school management portal.
+        </p>
+
+        <div class="brand-footer">
+          Student · Teacher · Administration
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- RIGHT FORM PANEL -->
+    <section class="form-panel">
+
+      <div class="form-container">
+      <!-- School Logo for Login and Registration -->
+<div class="auth-logo">
+  <img
+    src="/images/school-logo.png"
+    alt="Saint Rita's High School Logo"
+  >
+</div>
+        <!-- =================================
+             LOGIN SCREEN
+        ================================== -->
+        <form id="loginForm">
+
+          <h2>Welcome back</h2>
+
+          <p class="subtitle">
+            Log in with the email and password you registered with.
+          </p>
+
+          <label for="loginEmail">Email address</label>
+
+          <input
+            id="loginEmail"
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          >
+
+          <label for="loginPassword">Password</label>
+
+          <input
+            id="loginPassword"
+            name="password"
+            type="password"
+            placeholder="Your password"
+            autocomplete="current-password"
+            required
+          >
+           <p class="switch-text">
+  <a href="#forgot-password" id="showForgotPassword">
+    Forgot Password?
+  </a>
+</p>
+
+          <button type="submit" class="primary-btn">
+            Login to dashboard
+          </button>
+
+          <p id="loginMessage"
+             class="message"
+             role="status"
+             aria-live="polite">
+          </p>
+
+          <p class="switch-text">
+            Don't have an account?
+            <a href="#register" id="showRegister">Register</a>
+          </p>
+
+          <p class="security-note">
+            Secure access for the Saint Rita's High School community.
+          </p>
+
+        </form>
+
+
+<!-- RESET PASSWORD FORM -->
+<form id="resetPasswordForm" class="hidden">
+
+  <h2>Create New Password</h2>
+
+  <p class="subtitle">
+    Enter your new password below.
+  </p>
+
+  <label for="newPassword">New Password</label>
+  <input
+    id="newPassword"
+    type="password"
+    placeholder="Enter new password"
+    minlength="8"
+    maxlength="128"
+    autocomplete="new-password"
+    required
+  >
+
+  <label for="confirmNewPassword">Confirm New Password</label>
+  <input
+    id="confirmNewPassword"
+    type="password"
+    placeholder="Confirm new password"
+    minlength="8"
+    maxlength="128"
+    autocomplete="new-password"
+    required
+  >
+<label class="check-row" for="showResetPasswords">
+  <input
+    type="checkbox"
+    id="showResetPasswords"
+  >
+  <span>Show Password</span>
+</label>
+  <button type="submit" class="primary-btn">
+    Reset Password
+  </button>
+
+  <p id="resetPasswordMessage"
+     class="message"
+     role="status"
+     aria-live="polite"></p>
+
+  <p class="switch-text">
+    <a href="#login" id="backToLogin">Back to Login</a>
+  </p>
+
+</form>
+
+        <!-- =================================
+             REGISTRATION SCREEN
+             Hidden when the page first loads
+        ================================== -->
+        <form id="registerForm" class="hidden">
+
+          <h2>Create your account</h2>
+
+          <p class="subtitle">
+            Register to access your role-specific school portal.
+          </p>
+
+          <!-- Full name -->
+          <label for="fullName">Full name</label>
+
+          <input
+            id="fullName"
+            name="name"
+            type="text"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+          >
+
+          <!-- Email -->
+          <label for="registerEmail">Email address</label>
+
+          <input
+            id="registerEmail"
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          >
+
+          <!-- Password -->
+          <label for="registerPassword">Password</label>
+
+          <input
+            id="registerPassword"
+            name="password"
+            type="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+            minlength="10"
+            required
+          >
+
+          <!-- Show password -->
+          <label class="check-row" for="showPassword">
+            <input
+              id="showPassword"
+              type="checkbox"
+            >
+            <span>Show password</span>
+          </label>
+
+          <!-- Select role -->
+          <label for="role">Register as</label>
+
+          <select id="role" name="role" required>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+            <option value="admin">Admin</option>
+          </select>
+
+
+          <!-- STUDENT FIELDS -->
+          <div id="studentFields">
+
+            <div class="two-columns">
+
+              <div>
+                <label for="studentClass">Class</label>
+
+                <select
+                  id="studentClass"
+                  name="className"
+                  required
+                >
+                  <option value="">Choose class</option>
+                  <option value="Class 5">Class 5</option>
+                  <option value="Class 6">Class 6</option>
+                  <option value="Class 7">Class 7</option>
+                  <option value="Class 8">Class 8</option>
+                  <option value="Class 9">Class 9</option>
+                  <option value="Class 10">Class 10</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="section">Section / Group</label>
+
+                <select
+                  id="section"
+                  name="section"
+                  required
+                >
+                  <option value="">Choose section/group</option>
+                  <option value="Section A">Section A</option>
+                  <option value="Section B">Section B</option>
+                  <option value="Section C">Section C</option>
+                  <option value="Science">Science</option>
+                  <option value="Arts">Arts</option>
+                  <option value="Commerce">Commerce</option>
+                </select>
+              </div>
+
+            </div>
+
+            <div class="two-columns">
+
+              <div>
+                <label for="rollNumber">Roll number</label>
+
+                <input
+                  id="rollNumber"
+                  name="rollNumber"
+                  type="text"
+                  placeholder="School roll number"
+                  required
+                >
+              </div>
+
+              <div>
+                <label for="mentor">Mentor teacher name</label>
+
+                <input
+                  id="mentor"
+                  name="mentor"
+                  type="text"
+                  placeholder="Teacher's full name"
+                  required
+                >
+              </div>
+
+            </div>
+
+              <div>
+                <label for="parentEmail">Parent / Guardian Email</label>
+
+                <input
+                  id="parentEmail"
+                  name="parentEmail"
+                  type="email"
+                  placeholder="Enter parent's Gmail address"
+                  autocomplete="email"
+                  required
+                >
+              </div>
+
+          </div>
+
+          <!-- TEACHER FIELDS -->
+
+          <div id="teacherFields" class="hidden">
+
+            <label for="subject">Teaching subject</label>
+
+            <input
+              id="subject"
+              name="subject"
+              type="text"
+              placeholder="e.g. Mathematics"
+              disabled
+            >
+
+          </div>
+
+
+          <!-- ADMIN FIELDS -->
+          <div id="adminFields" class="hidden">
+
+            <div class="admin-note">
+              <strong>Administrator authorization</strong>
+
+              <p>
+                Admin registration requires an authorization code
+                configured by the portal administrator.
+              </p>
+            </div>
+
+            <label for="adminCode">Admin authorization code</label>
+
+            <input
+              id="adminCode"
+              name="adminCode"
+              type="password"
+              placeholder="Enter authorization code"
+              autocomplete="off"
+              
+            >
+
+          </div>
+
+
+          <!-- Create account -->
+          <button type="submit" class="primary-btn">
+            Create account
+          </button>
+
+          <p id="registerMessage"
+             class="message"
+             role="status"
+             aria-live="polite">
+          </p>
+
+          <!-- Back to login -->
+          <p class="switch-text">
+            Already have an account?
+            <a href="#login" id="showLogin">Login</a>
+          </p>
+
+        </form>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- Load JavaScript after the HTML -->
+  <script src="script.js"></script>
+
+</body>
+</html>
